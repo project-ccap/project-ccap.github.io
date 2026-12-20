@@ -1,0 +1,254 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>WebFit 日本語版｜呼称反応の分析</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#192f42;font:15px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;font-variant-numeric:tabular-nums}header{background:#112f40;color:white}header div,main{width:min(1060px,94%);margin:auto}header div,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header div{height:62px}header b{font-size:21px;letter-spacing:.02em}header span{font-size:13px;color:#bce6df}main{padding:22px 0 55px}h1{font-size:26px;margin:0 0 15px}h2{font-size:18px;margin:0 0 12px}small,p,footer{font-size:13px;color:#526679}p{margin:6px 0}section{background:white;padding:22px;border-radius:12px;border:1px solid #dce4e8;margin:12px 0}
+fieldset{border:0;padding:0;margin:0;min-width:0}nav{display:flex;gap:5px;border-bottom:1px solid #cbd9df}button,input,select{font:inherit;background:white;color:inherit;border:1px solid #b9cbd3;border-radius:7px;padding:8px 12px;min-width:0}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{background:#e5f2f1}nav button{padding:11px 20px;border:0;border-radius:0;background:transparent;border-bottom:3px solid transparent}nav button.active{color:#046960;border-color:#008779}button:disabled{opacity:.5;cursor:default}.primary{background:#006d64;color:white;border-color:#006d64;padding:10px 20px}.primary:hover{background:#00554e}label{font-size:13px;font-weight:600}input,select{display:block;width:100%;margin-top:4px;font-size:15px;font-weight:400}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}#single input{font-size:19px}#single{margin-top:12px}.warn{background:#fff4de;color:#774508;font-size:13px;padding:10px 14px;border-radius:7px;margin:12px 0}.err{color:#a33017;white-space:pre-wrap;overflow-wrap:anywhere}.scroll{overflow:auto;max-height:420px}table{border-collapse:collapse;font-size:14px;white-space:nowrap;width:100%;text-align:right}th,td{padding:8px 10px;border-bottom:1px solid #e3eaef}th{background:#eef4f6;font-weight:500;position:sticky;top:0}td:first-child,th:first-child{text-align:left}tr:hover{background:#f1fcfa}progress{accent-color:#00776c;width:100%}#status{font-weight:600;color:#006d64}details{margin:12px 0}summary{cursor:pointer;color:#006d64}#stage{border-top:4px solid #008477}#cards{font-size:22px;letter-spacing:.01em;color:#006d64}#ack{display:inline;width:auto;accent-color:#00776c}button+button{margin-left:4px}#file{border-style:dashed;background:#f7fafb;padding:16px}#back{margin-top:12px}footer{margin-top:20px}code{overflow-wrap:anywhere}[hidden]{display:none!important}@media(max-width:630px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:14px}nav button{padding:9px 6px;font-size:13px}header span{font-size:11px}h1{font-size:22px}}
+</style>
+<header><div><b>WebFit <small style="color:white">日本語版</small></b><span>イリノイ大学 CGI 接続用 ・ 非公式</span></div></header>
+<main><h1>呼称反応の分析</h1>
+<aside class="warn" style="border-left:4px solid #c77a0b;font-size:14px"><b>TLPA での解釈に関する注意</b><br>
+TLPA（200枚）を選ぶと試行数 N だけが変わります。英語の呼称モデルを使うため、日本語の音韻構造や錯語分類、刺激語の違いは反映されません。日本語での妥当性は未検証です。s・p は探索的な推定値として扱い、診断や PNT との直接比較には使わないでください。<br>
+<b>外部通信</b>　計算時にイリノイ大学の WebFit サーバーへ数値と計算条件を送ります。大学との通信は HTTP で、暗号化されません。公開可能なデータだけを使用してください。</aside>
+<p><a href="http://langprod.cogsci.illinois.edu/cgi-bin/webfit.cgi" target="_blank" rel="noopener noreferrer">原版 WebFit</a>　© Gary S. Dell（本ページ作成者による帰属表示）<br>原版の記載では理論担当は Gary S. Dell、実装担当は Harlan Harris です。著作権の範囲と単独帰属は未確認です。本ページは非公式の日本語インターフェイスです。</p>
+<noscript>JavaScript を有効にしてください。</noscript>
+<fieldset id="editor">
+<section style="padding:14px 20px">
+<div class="grid"><label>送信方法<select id="route"><option value="direct">大学に直接送信（別タブ）</option><option value="relay" disabled>中継で自動取得・一括処理</option></select></label>
+<label id="keybox" hidden>中継の利用キー<input id="access" type="password" autocomplete="off" spellcheck="false"></label></div>
+<p id="note"></p></section>
+<nav><button class="active">個別推定</button><button>CSV 読み込み</button><button>モデル実行</button></nav>
+<section><h2>計算条件</h2><div class="grid">
+<label class="fit">検査<select id="test"><option value="200">TLPA（200）</option><option value="175">PNT（175）</option><option value="">任意</option></select></label>
+<label class="fit">試行数 N<input type="number" id="n" value="200" min="1"></label>
+<label class="fit">入力単位<select id="unit"><option value="count">度数</option><option value="ratio">比率（0～1）</option><option value="percent">百分率（%）</option></select></label>
+<label class="fit">推定基準<select id="opt"><option value="chi">χ² 最小化</option><option value="rmsd">RMSD 最小化</option><option value="mle">尤度最大化</option></select></label>
+<label>混合機会<select id="mix"><option value="10">10%</option><option value="20" selected>20%</option><option value="30">30%</option></select></label>
+</div><p class="fit">検査の選択で変わるのは N だけです。χ² には指定した N を使い、6分類の比率は合計1に換算します。Foygel &amp; Dell（2000）の Table 4 に近い条件は PNT・χ²・10% です。</p></section>
+<section id="one"><div class="line"><h2>反応の内訳</h2><div><button id="example">架空例を入力</button><button id="clear">クリア</button></div></div><div class="grid" id="single"></div>
+<p id="sum"></p><small>非語は N と AN の合計です。無反応などは除きます。0件の欄は 0 を入力してください。</small></section>
+<section id="batch" hidden><div class="line"><h2>CSV ファイル</h2><button id="template">見本 CSV を保存</button></div>
+<input type="file" id="file" accept=".csv,text/csv">
+<p>先頭行に列名が必要です。UTF-8 / Shift JIS（CP932）対応。ファイルは ブラウザ内で読み取ります。</p>
+<details open><summary>列の指定方法</summary>
+<p>必須列は 正答、意味性錯語、語形性錯語、混合性錯語、無関連性錯語、非語 です。順序は自由です。英語列名は correct, semantic, formal, mixed, unrelated, nonword です。</p>
+<p>任意列は ID、N、単位 です。N と単位があれば行ごとに優先し、空欄なら上の設定を使います。単位は 度数 / 比率 / 百分率 または count / ratio / percent。余分な列は無視します。N は試行数です。</p></details></section>
+<section id="sim" hidden><h2>意味・音韻モデルの呼称シミュレーション</h2><div id="params" class="grid"></div>
+<p>指定した s, p から予測比率を求めます。初期値は Foygel &amp; Dell（2000）の Table 3 の重みです。原著の混合機会は10%です。試行回数の上限はこの画面では10,000回です。</p></section>
+<div class="line"><p>確認だけでは大学に送信しません。</p><button class="primary" id="preview">入力を確認する</button></div></fieldset>
+<div id="error" class="err" role="alert"></div>
+<section hidden id="stage"><div class="line"><h2 id="title">送信内容の確認</h2><button id="save" hidden>結果 CSV を保存</button></div>
+<div id="settings"></div><p id="status" aria-live="polite"></p><progress hidden id="bar"></progress>
+<div class="scroll" id="list"></div><div id="detail"></div>
+<label hidden id="selectrow">送信する行<select id="choice"></select></label><div id="confirm"><p id="via"></p><div class="warn">送信先は イリノイ大学の WebFit（暗号化されない HTTP）です。送信する数値は第三者に読まれる可能性があります。個人を識別できる情報や機密データは入力しないでください。ID と CSV ファイル自体は送りません。</div>
+<label><input id="ack" type="checkbox"> 入力した数値と計算条件を大学に送信してよいことを確認しました。</label></div>
+<div class="line"><button id="back">入力に戻る</button><div><button id="pause" hidden>次の行から一時停止</button><button id="retry" hidden>失敗行を再試行</button><button id="send" class="primary" disabled>送信して計算</button></div></div></section>
+<footer>入力の検査と結果整理はブラウザ で行い、計算は イリノイ大学の Aphasia Modeling Project に依頼します。<br>送信先　<code>http://langprod.cogsci.illinois.edu/cgi-bin/webfit.cgi</code><br>日本語の検査へのモデルの妥当性は未検証です。結果は研究用です。中継利用時は再読み込み前に結果 CSV を保存してください。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),cats=['正答','意味性錯語','語形性錯語','混合性錯語','無関連性錯語','非語'],keys=['C','S','F','M','U','NW'],units={count:'度数',ratio:'比率',percent:'百分率'},params={s:['意味結合 s',.0698],p:['音韻結合 p',.1],trials:['試行回数',10000],steps:['ステップ数',8],decay:['減衰率',.6],seed:['乱数シード',1234567],inoise:['内在ノイズ',.01],anoise:['活性ノイズ',.16],strength:['初期活性',10],jolt:['語彙活性',100]}
+let mode=0,items=[],settings={},busy=false,stop=false,dirty=false
+const show=(id,on)=>$(id).hidden=!on,esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),fmt=x=>x==null?'—':Number(x).toFixed(5)
+const table=(h,rows)=>'<table><thead><tr>'+h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const RELAY_URL = ""
+const configured=/^https:\/\/[a-zA-Z0-9.-]+\/?$/.test(RELAY_URL)
+$('route').options[1].disabled=!configured
+$('route').onchange=()=>{
+ show('keybox',relay())
+ $('note').textContent=relay()?'中継先 '+RELAY_URL+' に数値・設定と利用キーを送ります。キーは大学に送りません。CSV は有効な行を順に処理し、結果を保存できます。':'CSV は行を選んで1件ずつ送信します。結果は大学の英語ページで確認してください。ブラウザによっては HTTP への送信が警告・遮断されます。'+(configured?'':' 自動取得・一括処理用の中継は未設定です。')
+}
+$('single').innerHTML=cats.map((c,i)=>'<label>'+c+'<input inputmode="decimal" autocomplete="off" id="v'+i+'"></label>').join('')
+$('params').innerHTML=Object.entries(params).map(([k,[c,v]])=>'<label>'+c+'<input id="'+k+'" value="'+v+'"></label>').join('')
+const inputs=[...$('single').querySelectorAll('input')]
+function total(){let t=inputs.reduce((a,v)=>a+Number(v.value.normalize('NFKC').replace('%','')),0);$('sum').textContent=Number.isFinite(t)?'合計　'+Number(t.toFixed(8))+($('unit').value=='percent'?' %':''):''}
+$('editor').oninput=total
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{mode=i;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.fit').forEach(x=>x.hidden=i==2);['one','batch','sim'].forEach((k,j)=>show(k,i===j));$('error').textContent=''})
+$('test').onchange=()=>{if($('test').value)$('n').value=$('test').value;else $('n').focus()}
+$('n').oninput=()=>{$('test').value=['175','200'].includes($('n').value)?$('n').value:''}
+$('example').onclick=()=>{let f=[60,10,8,4,6,12],n=Number($('n').value)||200,prev=0;inputs.forEach((v,i)=>{v.value=$('unit').value=='count'?Math.round((prev+=f[i])*n/100)-Math.round((prev-f[i])*n/100):$('unit').value=='ratio'?f[i]/100:f[i]});total()}
+$('clear').onclick=()=>{inputs.forEach(x=>x.value='');total()}
+function download(rows,name){
+ const data=rows.map(row=>row.map(v=>{let t=String(v??'');if(typeof v=='string'&&/^[\s]*[=+@-]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'}).join(',')).join('\r\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('template').onclick=()=>download([['ID','N','単位',...cats],['例1',200,'度数',120,20,16,8,12,24],['例2',175,'比率',.60,.10,.08,.04,.06,.12],['例3',200,'百分率',60,10,8,4,6,12]],'WebFit_sample.csv')
+const CGI='http://langprod.cogsci.illinois.edu/cgi-bin/webfit.cgi'
+const codes=['correct','semantic','formal','mixed','unrelated','nonword']
+function numeric(value,label,max=1e6,min=0,integer=false){
+ let t=String(value).normalize('NFKC').trim(),x=Number(t)
+ if(!/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)||x<min||x>max||!Number.isFinite(x)||(integer&&!Number.isInteger(x))||(x>0&&x<1e-12))throw Error(label+' は '+min+'～'+max+' の'+(integer?'整数':'数値')+'で指定してください。')
+ return x
+}
+function normalize(data){
+ const n=numeric(data.n,'N',999999,1,true),unit=data.unit
+ if(!['count','ratio','percent'].includes(unit)||data.values.length!==6)throw Error('入力単位または列数を確認してください。')
+ const scale=unit==='count'?n:unit==='ratio'?1:100
+ const values=data.values.map((v,i)=>numeric(unit==='percent'?String(v).normalize('NFKC').trim().replace(/%$/,''):v,['正答','意味性錯語','語形性錯語','混合性錯語','無関連性錯語','非語'][i],scale,0,unit==='count'))
+ const total=values.reduce((a,b)=>a+b,0)
+ if(!total||total>scale*(unit==='count'?1:1.03)+1e-12)throw Error('6分類の合計・単位・N を確認してください。')
+ return {n,values,total,ratios:values.map(x=>x/total),adjusted:Math.abs(total-scale)>1e-9}
+}
+function payload(d){
+ if(!['10','20','30'].includes(d.mix))throw Error('混合機会が不正です。')
+ const mweights={'10':'91','20':'82','30':'73'}[d.mix]
+ if(d.run===true){
+ const val=(k,m)=>numeric(d[k],k,m),int=(k,m,l=1)=>numeric(d[k],k,m,l,true)
+ return {LESION:'SF','WEIGHT-S':val('s',.1),'WEIGHT-F':val('p',.1),DECAYSF:val('decay',1),TRIALS:int('trials',10000),STEPS:int('steps',32),INOISE:val('inoise',1),ANOISE:val('anoise',1),STRENGTH:val('strength',100),JOLT:val('jolt',1000),SEED:int('seed',2147483647,0),modeltype:'naming',mweights}
+ }
+ if(!['chi','mle','rmsd'].includes(d.opt))throw Error('推定基準が不正です。')
+ const {n,values}=normalize(d)
+ return {...Object.fromEntries(codes.map((c,i)=>[c,values[i].toFixed(14).replace(/\.?0+$/,'')])),opt:d.opt,n,mweights}
+}
+function unpack(html,run){
+ if(!html.includes('Your results'))throw Error('WebFit の結果を認識できません。')
+ const cells=html.split('Your results')[1].split(/<\/table>/i)[0].split(/<td\b[^>]*>/i).slice(1).map(x=>x.replace(/<[^>]*>/g,'').trim().replace(/\]$/,''))
+ function read(label,count){
+ const k=label?cells.indexOf(label)+1:0
+ const arr=cells.slice(k,k+count).map(x=>x?Number(x):NaN)
+ if((label&&!k)||arr.length!==count||!arr.every(Number.isFinite)||arr.slice(0,6).some(x=>x<0)||Math.abs(arr.slice(0,6).reduce((x,y)=>x+y,0)-1)>.002)throw Error('結果の数値を確認できません。')
+ return arr
+ }
+ function model(label){const a=read(label,11);return {pred:a.slice(0,6),rmsd:a[6],chi:a[7],mle:a[8],first:a[9],second:a[10]}}
+ return run?{pred:read('',6)}:{target:read('Target Data',6),sp:model('Semantic/Phonological'),wd:model('Weight/Decay')}
+}
+function csvParse(t){
+ let records=[],r=[],s='',q=false,end=false
+ for(let i=0;i<=t.length;i++){
+ const c=i<t.length?t[i]:'\n'
+ if(q){if(c==='"'){if(t[i+1]==='"'){s+='"';i++}else{q=false;end=true}}else s+=c;continue}
+ if(c===','||c==='\n'||c==='\r'){
+ r.push(s.trim());s='';end=false
+ if(c!==','){if(r.some(Boolean))records.push(r);r=[];if(c==='\r'&&t[i+1]==='\n')i++}
+ }else if(c==='"'&&!s&&!end)q=true
+ else if(end&&!/\s/.test(c))throw Error('CSV の引用符を確認してください。')
+ else s+=c
+ }
+ if(q)throw Error('CSV の引用符が閉じていません。')
+ return records
+}
+async function fromCSV(file,n,unit){
+ if(file.size>5000000)throw Error('CSV は5 MBまでです。')
+ let text;const buf=await file.arrayBuffer()
+ try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{text=new TextDecoder('shift_jis',{fatal:true}).decode(buf)}
+ const rows=csvParse(text),norm=x=>x.normalize('NFKC').toLowerCase()
+ if(rows.length<2)throw Error('見出しとデータ行が必要です。')
+ const head=rows.shift().map(norm)
+ const find=(opts,req=false)=>{const a=head.map((v,i)=>opts.map(norm).includes(v)?i:-1).filter(x=>x>=0)
+ if(a.length>1||(!a.length&&req))throw Error(opts[0]+' の列がないか、重複しています。');return a[0]}
+ const cols=cats.map((v,i)=>find([v,keys[i],codes[i],...([[],[],['形式性錯語'],[],[],['非語反応','新造語']][i])],true))
+ const ni=find(['N','試行数','図版数']),id=find(['ID','症例','症例ID']),ui=find(['unit','単位'])
+ return rows.map((v,i)=>{
+ const a={line:i+2,id:v[id]||String(i+1)},u=norm(v[ui]||unit)
+ a.unit=({'度数':'count','件数':'count','比率':'ratio','割合':'ratio','百分率':'percent','%':'percent'})[u]||u
+ try{if(v.length!==head.length)throw Error('列数を確認してください。')
+ Object.assign(a,normalize({values:cols.map(k=>v[k]),n:v[ni]||n,unit:a.unit}))}catch(e){a.problem=e.message}
+ return a})
+}
+const relay=()=>Boolean(RELAY_URL)&&$('route').value==='relay'
+$('route').onchange()
+function toUniversity(d){
+ const form=document.createElement('form')
+ form.action=CGI;form.method='post';form.target='_blank';form.rel='noopener noreferrer'
+ for(const [key,v] of Object.entries(payload(d))){const inp=document.createElement('input');inp.type='hidden';inp.name=key;inp.value=v;form.append(inp)}
+ document.body.append(form);form.submit();form.remove()
+}
+async function api(path,data){
+ if(path==='/preview'||path==='preview')return normalize(data)
+ if(path.startsWith('csv'))return fromCSV(data,$('n').value,$('unit').value)
+ if(!relay())throw Error('中継が設定されていません。')
+ const response=await fetch(RELAY_URL,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(110000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('access').value.trim()},body:JSON.stringify(data)})
+ const x=await response.json();if(!response.ok)throw Error(x.error||'中継に接続できません。');return x
+}
+function directButtons(){
+ show('confirm',items.some(a=>!a.problem));show('retry',false);show('send',items.some(a=>!a.problem));show('save',false)
+ $('send').textContent='選択した1件を別タブで開く'
+ $('title').textContent='送信内容の確認'
+ $('status').textContent='全 '+items.length+' 件 ／ 入力不備 '+items.filter(a=>a.problem).length+' 件。結果の確認は大学のページで行います。'
+ show('selectrow',mode===1)
+ $('choice').replaceChildren(...items.flatMap((a,i)=>a.problem?[]:[new Option((i+1)+'行目　'+a.id,i)]))
+}
+function manual(){
+ if(!$('ack').checked)return
+ try{
+ const i=mode===1?Number($('choice').value):0
+ toUniversity({...items[i],...settings})
+ $('status').textContent='別タブへの送信を要求しました。送信の成否はこの画面から確認できません。'
+ $('ack').checked=false;$('send').disabled=true
+ }catch(e){$('status').textContent=e.message}
+}
+function describe(i){
+ let a=items[i],r=a.result;if(!r)return
+ $('detail').innerHTML='<h3>'+esc(a.id)+'　'+(r.sp?'推定結果':'予測結果')+'</h3>'+(r.sp?'<div id="cards">s = '+fmt(r.sp.first)+'　 p = '+fmt(r.sp.second)+'</div><div class="scroll">'+table(['モデル','s / w','p / d','RMSD','χ²','MLE'],[r.sp,r.wd].map((v,j)=>[j?'重み・減衰':'意味・音韻',...[v.first,v.second,v.rmsd,v.chi,v.mle].map(fmt)]))+'</div>':'')+'<div class="scroll">'+table(['反応比率',...cats],r.sp?[['観測',...r.target.map(fmt)],['意味・音韻',...r.sp.pred.map(fmt)],['重み・減衰',...r.wd.pred.map(fmt)]]:[['意味・音韻',...r.pred.map(fmt)]])+'</div>'
+}
+function render(){
+ const bad=items.filter(a=>a.problem).length,failed=items.filter(a=>a.err).length,ok=items.filter(a=>a.result).length,left=items.length-bad-ok-failed
+ $('title').textContent=busy?'計算中':ok+failed?'計算結果':'送信内容の確認'
+ $('status').textContent='全 '+items.length+' 件　完了 '+ok+'　未送信・処理中 '+left+'　入力不備 '+bad+'　通信・解析失敗 '+failed+(bad?'　不備のある行は送信しません。':'')+(failed?'　失敗時も大学側で処理済みの場合があります。':'')
+ show('bar',busy||ok+failed>0);$('bar').max=items.length;$('bar').value=ok+bad+failed
+ if(mode!==2){
+ const pos=$('list').scrollTop
+ $('list').innerHTML=table(['ID','状態','N','単位','合計','s','p','RMSD','χ²',...cats],items.map(a=>{let r=a.result?.sp;return [a.id,a.problem||a.err||(r?'完了':a.active?'送信中':a.adjusted?'合計を1に換算':'待機'),a.n,units[a.unit],a.total==null?'':+a.total.toFixed(8),...[r?.first,r?.second,r?.rmsd,r?.chi].map(fmt),...(a.values||[])]}))
+ $('list').scrollTop=pos
+ $('list').querySelectorAll('tbody tr').forEach((r,i)=>{let a=items[i];if(a.problem||a.err)r.className='err';if(a.result){r.style.cursor='pointer';r.onclick=()=>describe(i)}})
+ if(ok===1)describe(items.findIndex(a=>a.result))
+ }else if(ok)describe(0)
+ show('confirm',!busy&&(left+failed)>0);show('send',!busy&&left>0);show('retry',!busy&&failed>0)
+ $('send').disabled=$('retry').disabled=!$('ack').checked
+ $('send').textContent=ok||failed?'未送信分を続ける':'大学に送信して計算（'+left+'件）'
+ show('pause',busy&&left>1);$('pause').disabled=stop;$('pause').textContent=stop?'一時停止を予約済み':'次の行から一時停止'
+ $('back').disabled=busy;show('save',ok+failed+bad>0)
+}
+$('preview').onclick=async()=>{
+ $('error').textContent='';$('editor').disabled=true
+ try{
+ if(relay()&&!$('access').value.trim())throw Error('中継の利用キーを入力してください。')
+ $('via').textContent=relay()?'中継先 '+RELAY_URL+' を経由して大学に送信します。':'大学へ直接送信します。'
+ const n=$('n').value,unit=$('unit').value
+ settings={mix:$('mix').value,opt:$('opt').value};items=[];stop=false
+ if(mode===2){
+ const d=Object.fromEntries(Object.keys(params).map(k=>[k,$(k).value]))
+ items=[{id:'呼称',run:true,...d}];settings={mix:$('mix').value};payload({...items[0],...settings})
+ $('settings').textContent=Object.keys(params).map(k=>params[k][0]+' '+d[k]).join('　')+'　混合機会 '+settings.mix+'%'
+ }else{
+ if(mode===1){
+ const f=$('file').files[0];if(!f)throw Error('CSV ファイルを選択してください。')
+ items=await api('csv?'+new URLSearchParams({n,unit}),f)
+ }else items=[{id:'個別',unit,...await api('preview',{n,unit,values:inputs.map(x=>x.value)})}]
+ $('settings').textContent=$('opt').selectedOptions[0].text+'　混合機会 '+settings.mix+'%　合計が基準と異なる行では、6分類の比率だけを再正規化します。N は表示値を維持します。'+(mode===1&&relay()?' 完了行をクリックすると予測比率を表示します。':'')
+ }
+ $('detail').innerHTML=$('list').innerHTML='';$('ack').checked=false;show('selectrow',false);render();if(!relay())directButtons();show('stage',true);$('stage').scrollIntoView({behavior:'smooth'})
+ }catch(e){$('editor').disabled=false;$('error').textContent=e.message}
+}
+$('ack').onchange=()=>{$('send').disabled=$('retry').disabled=!$('ack').checked}
+$('pause').onclick=()=>{stop=true;render()}
+async function start(retry){
+ if(busy||!$('ack').checked)return
+ busy=true;stop=false;let errors=0,attempts=0
+ for(const a of items){
+ if(stop||errors>=2)break
+ if(a.problem||a.result||Boolean(a.err)!==retry)continue
+ if(attempts++>0){await new Promise(done=>setTimeout(done,2000));if(stop)break}
+ delete a.err;a.active=true;render()
+ try{
+ const {id,line,active,adjusted,total,ratios,...req}=a
+ a.result=await api('send',{...req,...settings});errors=0
+ }catch(e){a.err=e.message;errors++}
+ a.active=false;dirty=true;render()
+ }
+ busy=false;$('ack').checked=false;render()
+ if(errors>=2)$('status').textContent+='　連続エラーのため停止しました。'
+}
+$('retry').onclick=()=>start(true);$('send').onclick=()=>relay()?start(false):manual()
+$('choice').onchange=()=>{$('ack').checked=false;$('send').disabled=true}
+$('back').onclick=()=>{if(dirty&&!confirm('保存していない結果が消えます。入力に戻りますか？'))return;dirty=false;items=[];$('editor').disabled=false;show('stage',false);window.scrollTo(0,0)}
+$('save').onclick=()=>{
+ const rows=items.map(a=>{
+ let r=a.result||{},s=r.sp||{},w=r.wd||{}
+ let data={ID:a.id,line:a.line,status:a.problem||a.err||(a.result?'完了':a.active?'送信中':'未送信'),N:a.n,unit:a.unit,sum:a.total,criterion:settings.opt,mixed_percent:settings.mix,s:a.run?Number(a.s):s.first,p:a.run?Number(a.p):s.second,RMSD:s.rmsd,chi2:s.chi,MLE:s.mle,w:w.first,d:w.second,WD_RMSD:w.rmsd,WD_chi2:w.chi,WD_MLE:w.mle}
+ for(let [k,v] of Object.entries({input:a.values,target:r.target,SP:r.pred||s.pred,WD:w.pred}))keys.forEach((x,i)=>data[k+'_'+x]=v?.[i])
+ if(a.run)for(let k of Object.keys(params))data[k]=Number(a[k])
+ return data})
+ download([Object.keys(rows[0]),...rows.map(Object.values)],'WebFit_results.csv');dirty=false
+}
+window.onbeforeunload=e=>{if(busy||dirty){e.preventDefault();e.returnValue=''}}
+</script></html>
